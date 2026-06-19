@@ -5,6 +5,7 @@ import torch.nn.functional as F
 from .channel_mlp import LinearChannelMLP
 from .segment_csr import segment_csr
 
+from torch.profiler import record_function
 
 class IntegralTransform(nn.Module):
     """Integral Kernel Transform (GNO).
@@ -218,10 +219,11 @@ class IntegralTransform(nn.Module):
         if batched:
             splits = splits.unsqueeze(0).repeat([batch_size] + [1] * (splits.ndim))
 
-        out_features = segment_csr(
-            rep_features,
-            splits,
-            reduction=reduction,
-            use_scatter=self.use_torch_scatter,
-        )
+        with record_function("GINO.segment_csr"):
+            out_features = segment_csr(
+                rep_features,
+                splits,
+                reduction=reduction,
+                use_scatter=self.use_torch_scatter,
+            )
         return out_features

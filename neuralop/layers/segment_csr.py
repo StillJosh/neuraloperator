@@ -4,7 +4,7 @@ import importlib
 import torch
 from torch import einsum
 
-
+@torch.compiler.disable
 def segment_csr(
     src: torch.Tensor,
     indptr: torch.Tensor,
